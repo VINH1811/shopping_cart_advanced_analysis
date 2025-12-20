@@ -82,7 +82,7 @@ rules.head()
 Để làm rõ sự khác biệt giữa **sản phẩm trung tâm theo tần suất** và **sản phẩm trung tâm theo giá trị**, nhóm sử dụng các sơ đồ trực quan hóa dạng network graph.
 
 ### Hình 1: Network Graph – Hub theo tần suất
-![images/netword2.png]( )
+![Network Graph](images/netword2.png)
 
 Biểu đồ thể hiện mối quan hệ mua cùng nhau giữa các sản phẩm dựa trên **luật kết hợp không trọng số**.  
 Các node xuất hiện ở vị trí trung tâm là những sản phẩm tham gia nhiều luật nhất, tức **xuất hiện rất thường xuyên trong các giỏ hàng**.
@@ -95,7 +95,7 @@ Các node xuất hiện ở vị trí trung tâm là những sản phẩm tham g
 ---
 
 ### Hình 2: Network Graph – Hub theo giá trị (Weighted)
-![images/netword.png]( )
+![Network Graph](images/netword.png)
 
 Biểu đồ này được xây dựng từ **luật kết hợp có trọng số (weighted support)**, trong đó mỗi giao dịch được gán trọng số theo **giá trị hóa đơn**.
 
@@ -106,7 +106,7 @@ Biểu đồ này được xây dựng từ **luật kết hợp có trọng s�
 
 ---
 
-## 6. 🧠 Insight từ Kết quả
+## 6. 🧠 Insight 
 
 ### Insight #1: Hub theo tần suất không đồng nghĩa với hub theo giá trị
 Nhiều sản phẩm xuất hiện rất nhiều trong luật (hub theo tần suất) nhưng đóng góp rất ít vào tổng doanh thu. Đây thường là các sản phẩm rẻ, mua kèm.
@@ -153,7 +153,7 @@ Cách tiếp cận này giúp doanh nghiệp chuyển từ “bán nhiều” sa
 ## 8. 🔗 Link Code & Notebook
 
 - **Notebook phân tích Value-based Product Hub:**  
-
+- nhom13.ipynb
 
 - **GitHub Repository:**  
  [ *(link repository tại đây)*](https://github.com/Duonghoai247205/shopping_cart_advanced_analysis.git)
