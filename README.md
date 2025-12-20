@@ -156,14 +156,13 @@ Cách tiếp cận này giúp doanh nghiệp chuyển từ “bán nhiều” sa
 
 
 - **GitHub Repository:**  
-  *(điền link repository tại đây)*
+ [ *(link repository tại đây)*](https://github.com/Duonghoai247205/shopping_cart_advanced_analysis.git)
 
 ---
 
 ## 9. 🎤 Slide trình bày
 
-- **Link Slide trình bày:**  
-  *(điền link Google Slides / PowerPoint tại đây)*
+- **Link Slide trình bày:**
 
 ---
 
