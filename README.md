@@ -1,183 +1,172 @@
-# Shopping Cart Analysis
+# 📦 Case Study: Phân tích giỏ hàng với Apriori
 
-Phân tích dữ liệu bán lẻ nhằm khám phá mối quan hệ giữa các sản phẩm thường được mua cùng nhau bằng các kỹ thuật **Association Rule Mining** như **Apriori** và **FP-Growth**.  
-Project triển khai pipeline đầy đủ từ xử lý dữ liệu → khai thác luật → so sánh thuật toán → trực quan hóa kết quả.
-
----
-
-## Features
-
-- Làm sạch dữ liệu & xử lý giao dịch lỗi
-- Xây dựng basket matrix (transaction × product)
-- Khai thác tập mục phổ biến (Frequent Itemsets)
-- Sinh luật kết hợp (Association Rules)
-- Hỗ trợ 2 thuật toán:
-  - Apriori
-  - FP-Growth
-- So sánh Apriori vs FP-Growth
-- Các chỉ số đánh giá:
-  - Support
-  - Confidence
-  - Lift
-- Trực quan hóa với:
-  - Bar chart
-  - Scatter plot
-  - Network graph
-  - Biểu đồ tương tác Plotly
-- Tự động hóa pipeline bằng **Papermill**
-- Dashboard tương tác bằng **Streamlit**
+## 👥 Thông tin Nhóm
+- **Nhóm:** 13
+- **Thành viên:** 
+  - Nguyễn Hà Phương
+  - Dương Thị Hoài
+- **Chủ đề:** Phân tích giỏ hàng – Market Basket Analysis
+- **Dataset:** Online Retail (UCI Machine Learning Repository)
 
 ---
 
-## Project Structure
-
-```text
-shopping_cart_advanced_analysis/
-├── data/
-│   ├── raw/
-│   │   └── online_retail.csv
-│   └── processed/
-│       ├── cleaned_uk_data.csv
-│       ├── basket_bool.parquet
-│       ├── rules_apriori_filtered.csv
-│       └── rules_fpgrowth_filtered.csv
-│
-├── notebooks/
-│   ├── preprocessing_and_eda.ipynb
-│   ├── basket_preparation.ipynb
-│   ├── apriori_modelling.ipynb
-│   ├── fp_growth_modelling.ipynb
-│   ├── compare_apriori_fpgrowth.ipynb
-│   └── runs/
-│       ├── preprocessing_and_eda_run.ipynb
-│       ├── basket_preparation_run.ipynb
-│       ├── apriori_modelling_run.ipynb
-│       ├── fp_growth_modelling_run.ipynb
-│       └── compare_apriori_fpgrowth_run.ipynb
-│
-├── src/
-│   └── apriori_library.py
-│
-├── dashboard/
-│   ├── app.py
-│   └── requirements.txt
-│
-├── run_papermill.py
-├── requirements.txt
-└── README.md
-```
+## 🎯 Mục tiêu
+Mục tiêu của nhóm là:
+> Ứng dụng Apriori và FP-Growth để khai phá luật kết hợp trong dữ liệu bán lẻ, từ đó xác định sản phẩm trung tâm theo **tần suất** và theo **giá trị doanh thu**, so sánh hai cách tiếp cận và đề xuất chiến lược kinh doanh dựa trên dữ liệu.
 
 ---
 
-## Installation
+## 1. 💡 Ý tưởng & Feynman Style
 
-```bash
-git clone <your_repo_url>
-cd shopping_cart_advanced_analysis
-conda create -n shopping_env python=3.11
-conda activate shopping_env
-pip install -r requirements.txt
-```
+### Apriori và FP-Growth dùng để làm gì?
+Cả hai thuật toán đều giúp trả lời câu hỏi:
+> *“Khách hàng thường mua những sản phẩm nào cùng nhau?”*
 
-Data Preparation
-Đặt file gốc tại:
+### Vì sao bài toán giỏ hàng phù hợp?
+Mỗi hóa đơn có thể xem như một **giỏ hàng**. Việc phân tích nhiều giỏ hàng giúp phát hiện các mối quan hệ mua kèm có ý nghĩa.
 
-```bash
-data/raw/online_retail.csv
-```
-File output sẽ được sinh tự động vào:
+### Ý tưởng cốt lõi (Feynman style)
+- **Apriori:**  
+  Nếu một nhóm sản phẩm hiếm khi được mua, thì mọi tập con lớn hơn của nó cũng hiếm → chỉ mở rộng từ các tập phổ biến.
+- **FP-Growth:**  
+  Nén dữ liệu giao dịch vào một cây (FP-Tree) để tìm tập phổ biến **mà không cần sinh tập ứng viên**, nhanh và hiệu quả hơn.
 
-```bash
-data/processed/
-```
 
-Run Pipeline (Recommended)
-Chạy toàn bộ phân tích chỉ với 1 lệnh:
+---
 
-```bash
-python run_papermill.py
-```
-Kết quả sinh ra:
+## 2. 🔄 Quy trình Thực hiện
 
-```bash
-data/processed/
-├── cleaned_uk_data.csv
-├── basket_bool.parquet
-├── rules_apriori_filtered.csv
-└── rules_fpgrowth_filtered.csv
+1) Load & làm sạch dữ liệu  
+2) Tạo ma trận giỏ hàng (basket matrix)  
+3) Áp dụng thuật toán Apriori  
+4) Trích xuất luật kết hợp  
+5) Trực quan hóa kết quả  
+6) Phân tích insight & đề xuất kinh doanh  
 
-notebooks/runs/
-├── preprocessing_and_eda_run.ipynb
-├── basket_preparation_run.ipynb
-├── apriori_modelling_run.ipynb
-├── fp_growth_modelling_run.ipynb
-└── compare_apriori_fpgrowth_run.ipynb
-```
+---
 
-### Changing Parameters
-Các tham số có thể chỉnh trong `run_papermill.py` hoặc trong cell `PARAMETERS` của mỗi notebook:
+## 3. 🧹 Tiền xử lý Dữ liệu
+
+### Các bước làm sạch chính
+- Loại bỏ sản phẩm có mô tả rỗng
+- Loại bỏ các giao dịch bị huỷ (InvoiceNo bắt đầu bằng `"C"`)
+- Loại bỏ các dòng có số lượng âm
+- Chỉ giữ lại các giao dịch hợp lệ
+
+### Thống kê nhanh sau khi lọc
+- **Số giao dịch sau lọc:** *(điền kết quả)*
+- **Số sản phẩm duy nhất:** *(điền kết quả)*
+
+Việc làm sạch dữ liệu giúp đảm bảo các luật sinh ra phản ánh đúng hành vi mua sắm thực tế của khách hàng.
+
+---
+
+## 4. ⚙️ Áp dụng Apriori
+
+### Tham số sử dụng
+- `min_support = 0.01`
+- `metric = "lift"`
+- `min_threshold = 1`
+- `max_len = 3`
 
 ```python
-MIN_SUPPORT=0.01
-MAX_LEN=3
-FILTER_MIN_CONF=0.3
-FILTER_MIN_LIFT=1.2
+from mlxtend.frequent_patterns import apriori, association_rules
+
+frequent_itemsets = apriori(basket_df, min_support=0.002, use_colnames=True)
+rules = association_rules(frequent_itemsets, metric="lift", min_threshold=1)
+rules.sort_values("lift", ascending=False, inplace=True)
+rules.head()
 ```
-Papermill cho phép chạy pipeline với cấu hình khác nhau mà không cần sửa notebook gốc.
+## 5. 📊 Trực quan hóa (Visualization)
 
-### Visualization & Results
-Các notebook modelling hiển thị các biểu đồ:
+Để làm rõ sự khác biệt giữa **sản phẩm trung tâm theo tần suất** và **sản phẩm trung tâm theo giá trị**, nhóm sử dụng các sơ đồ trực quan hóa dạng network graph.
 
-Top luật theo Lift
+### Hình 1: Network Graph – Hub theo tần suất
+![Frequency-based Product Hub]( )
 
-Top luật theo Confidence
+Biểu đồ thể hiện mối quan hệ mua cùng nhau giữa các sản phẩm dựa trên **luật kết hợp không trọng số**.  
+Các node xuất hiện ở vị trí trung tâm là những sản phẩm tham gia nhiều luật nhất, tức **xuất hiện rất thường xuyên trong các giỏ hàng**.
 
-Scatter Support – Confidence – Lift
+Đặc điểm quan sát được:
+- Nhiều sản phẩm giá rẻ, phụ kiện nhỏ
+- Network dày, nhiều node → dễ gây nhiễu
+- Phản ánh mức độ phổ biến, **chưa phản ánh giá trị kinh doanh**
 
-Network graph giữa các sản phẩm
+---
 
-Biểu đồ Plotly tương tác
+### Hình 2: Network Graph – Hub theo giá trị (Weighted)
+![Value-based Product Hub]( )
 
-Có thể export notebook kết quả sang HTML:
+Biểu đồ này được xây dựng từ **luật kết hợp có trọng số (weighted support)**, trong đó mỗi giao dịch được gán trọng số theo **giá trị hóa đơn**.
 
-```bash
-jupyter nbconvert notebooks/runs/priori_modelling_run.ipynb --to html
-```
+Đặc điểm nổi bật:
+- Ít node trung tâm hơn nhưng liên kết chặt chẽ
+- Các sản phẩm trung tâm thường là sản phẩm giá cao hoặc combo giá trị lớn
+- Network tập trung vào **nơi doanh thu thực sự được tạo ra**
 
-### Ứng dụng thực tế
-Product recommendation
+---
 
-Cross-selling strategy
+## 6. 🧠 Insight từ Kết quả
 
-Combo gợi ý sản phẩm
+### Insight #1: Hub theo tần suất không đồng nghĩa với hub theo giá trị
+Nhiều sản phẩm xuất hiện rất nhiều trong luật (hub theo tần suất) nhưng đóng góp rất ít vào tổng doanh thu. Đây thường là các sản phẩm rẻ, mua kèm.
 
-Phân tích hành vi mua hàng
+---
 
-Sắp xếp sản phẩm tại siêu thị
+### Insight #2: “Ngôi sao doanh thu” thường không ồn ào
+Một số sản phẩm không xuất hiện nhiều trong luật nhưng lại đứng top khi xét theo **weighted support**. Đây là những sản phẩm mang lại giá trị kinh doanh lớn dù tần suất không cao.
 
-### Tech Stack
+---
 
-| Công nghệ | Mục đích |
-|----------|----------|
-| Python | Ngôn ngữ chính |
-| Pandas | Xử lý dữ liệu transaction |
-| MLxtend | Apriori / FP-Growth association rules |
-| Papermill | Chạy pipeline notebook tự động |
-| Matplotlib & Seaborn | Visualization biểu đồ tĩnh |
-| Plotly | Dashboard / biểu đồ tương tác |
-| Jupyter Notebook | Môi trường notebook |
+### Insight #3: Network theo giá trị giúp giảm nhiễu
+So với network theo tần suất, network theo giá trị có cấu trúc gọn hơn, giúp dễ dàng nhận diện nhóm sản phẩm sinh lợi thay vì bị phân tán bởi các sản phẩm phổ biến nhưng giá trị thấp.
 
-### Roadmap
-Streamlit dashboard
+---
 
-Weighted association rules
+### Insight #4: Cross-selling theo giá trị hiệu quả hơn theo tần suất
+Nếu chỉ dựa vào tần suất, hệ thống gợi ý thường dẫn khách hàng tới các sản phẩm rẻ tiền. Khi dựa trên hub theo giá trị, gợi ý mua thêm có xu hướng làm tăng **giá trị đơn hàng trung bình**.
 
-Correlation-aware rule ranking
+---
+
+### Insight #5: Sản phẩm trung tâm nên được định nghĩa lại theo góc nhìn kinh doanh
+Sản phẩm trung tâm không nên chỉ là sản phẩm xuất hiện nhiều nhất, mà nên là sản phẩm **đóng vai trò then chốt trong việc tạo doanh thu và lợi nhuận**.
+
+---
+
+## 7. 🏪 Kết luận & Đề xuất Kinh doanh
+
+Từ phân tích Value-based Product Hub, nhóm đề xuất:
+
+- **Bố trí hàng hóa:**  
+  Ưu tiên trưng bày các sản phẩm hub theo giá trị ở vị trí trung tâm cửa hàng hoặc trang chủ website.
+
+- **Cross-selling:**  
+  Gợi ý mua thêm dựa trên các luật có **weighted support / weighted lift cao**, thay vì chỉ dựa vào support thông thường.
+
+- **Chiến lược marketing:**  
+  Tập trung quảng bá các combo hoặc sản phẩm “trầm nhưng chất” – ít xuất hiện nhưng mang lại doanh thu lớn.
+
+Cách tiếp cận này giúp doanh nghiệp chuyển từ “bán nhiều” sang “bán hiệu quả”.
+
+---
+
+## 8. 🔗 Link Code & Notebook
+
+- **Notebook phân tích Value-based Product Hub:**  
 
 
-### Author
-Project được thực hiện bởi:
-Trang Le
+- **GitHub Repository:**  
+  *(điền link repository tại đây)*
 
-📄 License
-MIT — sử dụng tự do cho nghiên cứu, học thuật và ứng dụng nội bộ.
+---
+
+## 9. 🎤 Slide trình bày
+
+- **Link Slide trình bày:**  
+  *(điền link Google Slides / PowerPoint tại đây)*
+
+---
+
+> **Tổng kết:**  
+Phân tích giỏ hàng theo tần suất giúp hiểu hành vi mua phổ biến, nhưng phân tích theo giá trị mới giúp tối ưu doanh thu.  
+**Sản phẩm trung tâm thực sự là sản phẩm tạo ra giá trị lớn nhất, không phải sản phẩm xuất hiện nhiều nhất.**
