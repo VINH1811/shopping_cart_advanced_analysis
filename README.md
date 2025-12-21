@@ -30,11 +30,82 @@ Mỗi hóa đơn có thể xem như một **giỏ hàng**. Việc phân tích nh
   Nếu một nhóm sản phẩm hiếm khi được mua, thì mọi tập con lớn hơn của nó cũng hiếm → chỉ mở rộng từ các tập phổ biến.
 - **FP-Growth:**  
   Nén dữ liệu giao dịch vào một cây (FP-Tree) để tìm tập phổ biến **mà không cần sinh tập ứng viên**, nhanh và hiệu quả hơn.
+---
+## 2. ⚖️ So sánh Apriori và FP-Growth trong Market Basket Analysis
 
+Cả **Apriori** và **FP-Growth** đều là các thuật toán khai phá luật kết hợp, được sử dụng rộng rãi trong bài toán **Market Basket Analysis**. Tuy nhiên, hai thuật toán có sự khác biệt rõ rệt về nguyên lý hoạt động, hiệu năng và khả năng ứng dụng thực tế.
 
 ---
 
-## 2. 🔄 Quy trình Thực hiện
+### 🔍 a. So sánh về nguyên lý hoạt động
+
+| Tiêu chí | Apriori | FP-Growth |
+|--------|---------|-----------|
+| Ý tưởng chính | Sinh tập ứng viên và loại bỏ dần | Nén dữ liệu thành FP-Tree |
+| Sinh tập ứng viên | Có | Không |
+| Số lần quét dữ liệu | Nhiều lần | 2 lần |
+| Cấu trúc dữ liệu | Tập phổ biến | FP-Tree, Conditional Tree |
+
+**Diễn giải đơn giản:**  
+- *Apriori* thử từng tổ hợp sản phẩm, nếu hiếm thì loại bỏ.  
+- *FP-Growth* nén toàn bộ giao dịch vào một cây và khai thác trực tiếp từ đó.
+
+---
+
+### ⚙️ b. So sánh về hiệu năng và khả năng mở rộng
+
+| Khía cạnh | Apriori | FP-Growth |
+|---------|---------|-----------|
+| Tốc độ | Chậm khi dữ liệu lớn | Nhanh, ổn định |
+| Độ phức tạp | Cao (nhiều tập ứng viên) | Thấp hơn |
+| Bộ nhớ | Ít hơn với dataset nhỏ | Tốn bộ nhớ cho FP-Tree |
+| Khả năng mở rộng | Kém | Tốt |
+
+📌 Với dataset **Online Retail** (hơn 500.000 dòng), FP-Growth cho hiệu năng tốt hơn rõ rệt so với Apriori.
+
+---
+
+### 📊 c. So sánh chất lượng luật kết hợp
+
+| Tiêu chí | Apriori | FP-Growth |
+|--------|---------|-----------|
+| Số lượng luật | Nhiều, dễ nhiễu | Ít hơn, tập trung |
+| Trùng lặp luật | Cao | Thấp |
+| Dễ kiểm soát tham số | Dễ | Cần hậu xử lý |
+| Khả năng diễn giải | Trực quan | Cần hiểu FP-Tree |
+
+Hai thuật toán cho **kết quả tương đương về mặt lý thuyết**, nhưng FP-Growth giúp đạt kết quả nhanh hơn và phù hợp hơn cho phân tích nâng cao.
+
+---
+
+### 🧠 d. Khi nào nên dùng Apriori? Khi nào nên dùng FP-Growth?
+
+| Trường hợp | Thuật toán phù hợp |
+|----------|-------------------|
+| Dataset nhỏ – trung bình | Apriori |
+| Phân tích học thuật | Apriori |
+| Kiểm soát chiều dài luật | Apriori |
+| Dataset lớn | FP-Growth |
+| Phân tích thực tế | FP-Growth |
+| Phân tích theo giá trị (weighted) | FP-Growth |
+
+---
+
+### 💰 e. Liên hệ với phân tích Hub theo tần suất và Hub theo giá trị
+
+| Tiêu chí | Apriori | FP-Growth |
+|--------|---------|-----------|
+| Hub theo tần suất | Phát hiện tốt | Phát hiện tốt |
+| Hub theo giá trị | Hạn chế | Rất phù hợp |
+| Network graph lớn | Dễ nhiễu | Gọn, rõ |
+| Hỗ trợ quyết định kinh doanh | Thấp | Cao |
+
+**Kết luận:**  
+- Apriori phù hợp để hiểu **hành vi mua phổ biến**  
+- FP-Growth phù hợp để xác định **cấu trúc mua sắm tạo ra giá trị**
+
+---
+## 3. 🔄 Quy trình Thực hiện
 
 1) Load & làm sạch dữ liệu  
 2) Tạo ma trận giỏ hàng (basket matrix)  
@@ -45,7 +116,7 @@ Mỗi hóa đơn có thể xem như một **giỏ hàng**. Việc phân tích nh
 
 ---
 
-## 3. 🧹 Tiền xử lý Dữ liệu
+## 4. 🧹 Tiền xử lý Dữ liệu
 
 ### Các bước làm sạch chính
 - Loại bỏ sản phẩm có mô tả rỗng
@@ -61,7 +132,7 @@ Việc làm sạch dữ liệu giúp đảm bảo các luật sinh ra phản án
 
 ---
 
-## 4. ⚙️ Áp dụng Apriori
+## 5. ⚙️ Áp dụng Apriori
 
 ### Tham số sử dụng
 - `min_support = 0.01`
@@ -77,7 +148,7 @@ rules = association_rules(frequent_itemsets, metric="lift", min_threshold=1)
 rules.sort_values("lift", ascending=False, inplace=True)
 rules.head()
 ```
-## 5. 📊 Trực quan hóa (Visualization)
+## 6. 📊 Trực quan hóa (Visualization)
 
 Để làm rõ sự khác biệt giữa **sản phẩm trung tâm theo tần suất** và **sản phẩm trung tâm theo giá trị**, nhóm sử dụng các sơ đồ trực quan hóa dạng network graph.
 
@@ -106,7 +177,7 @@ Biểu đồ này được xây dựng từ **luật kết hợp có trọng s�
 
 ---
 
-## 6. 🧠 Insight 
+## 7. 🧠 Insight 
 
 ### Insight #1: Hub theo tần suất không đồng nghĩa với hub theo giá trị
 Nhiều sản phẩm xuất hiện rất nhiều trong luật (hub theo tần suất) nhưng đóng góp rất ít vào tổng doanh thu. Đây thường là các sản phẩm rẻ, mua kèm.
@@ -133,7 +204,7 @@ Sản phẩm trung tâm không nên chỉ là sản phẩm xuất hiện nhiều
 
 ---
 
-## 7. 🏪 Kết luận & Đề xuất Kinh doanh
+## 8. 🏪 Kết luận & Đề xuất Kinh doanh
 
 Từ phân tích Value-based Product Hub, nhóm đề xuất:
 
@@ -150,7 +221,7 @@ Cách tiếp cận này giúp doanh nghiệp chuyển từ “bán nhiều” sa
 
 ---
 
-## 8. 🔗 Link Code & Notebook
+## 9. 🔗 Link Code & Notebook
 
 - **Notebook phân tích Value-based Product Hub:**  
 - nhom13.ipynb
@@ -160,7 +231,7 @@ Cách tiếp cận này giúp doanh nghiệp chuyển từ “bán nhiều” sa
 
 ---
 
-## 9. 🎤 Slide trình bày
+## 10. 🎤 Slide trình bày
 
 - **Link Slide trình bày:**
 
